@@ -1241,7 +1241,14 @@
       const btnPrintPdf = root.querySelector('#email-btn-print-pdf');
       if (btnPrintPdf) {
         btnPrintPdf.addEventListener('click', () => {
-          window.print();
+          if (this.currentView !== 'week') {
+            this.currentView = 'week';
+            root.querySelectorAll('.asim-view-btn').forEach(b => {
+              b.classList.toggle('active', b.dataset.view === 'week');
+            });
+            this.renderView();
+          }
+          setTimeout(() => window.print(), 100);
         });
       }
 

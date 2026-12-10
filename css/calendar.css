@@ -2108,21 +2108,24 @@
     box-shadow: none !important;
   }
 
-  /* Nascondi comandi, barre e modali interattive */
+  /* Nascondi comandi, barre, form di inserimento e pulsanti azione */
   .asim-cal-toolbar,
   .asim-cal-filters,
   .asim-tech-pills-bar,
+  .asim-cal-nav-bar,
   .asim-nav-buttons button,
   .asim-view-buttons,
   .asim-modal-overlay,
   .asim-dropzone-overlay,
   .asim-toast,
   .asim-btn-copy,
-  .asim-search-box {
   .asim-search-box,
   .asim-col-add-btn,
+  .asim-mini-add-btn,
   .asim-cell-add-btn,
-  .asim-day-add-btn {
+  .asim-day-add-btn,
+  .asim-week-tasks-quickadd,
+  .asim-task-actions {
     display: none !important;
   }
 
@@ -2131,32 +2134,32 @@
     display: flex !important;
     align-items: center;
     justify-content: space-between;
-    padding-bottom: 12px;
-    margin-bottom: 12px;
+    padding-bottom: 8px;
+    margin-bottom: 10px;
     border-bottom: 2px solid #0284c7;
   }
 
   .asim-print-company {
     margin: 0;
-    font-size: 1.3rem;
+    font-size: 1.15rem;
     font-weight: 800;
     color: #0f172a;
   }
 
   .asim-print-tagline {
-    font-size: 0.8rem;
+    font-size: 0.75rem;
     color: #64748b;
   }
 
   .asim-print-view-title {
-    font-size: 1.15rem;
+    font-size: 1.05rem;
     font-weight: 700;
     color: #0284c7;
     text-align: right;
   }
 
   .asim-print-filter-info {
-    font-size: 0.75rem;
+    font-size: 0.72rem;
     color: #64748b;
     text-align: right;
   }
@@ -2170,29 +2173,68 @@
   /* Griglia Settimanale ottimizzata a 6 colonne (Lun-Ven + Weekend accorpato) su pagina orizzontale */
   .asim-week-container {
     display: grid !important;
-    grid-template-columns: repeat(6, 1fr) !important;
-    gap: 4px !important;
-    background: transparent !important;
+    grid-template-columns: repeat(6, minmax(0, 1fr)) !important;
+    gap: 1px !important;
+    background-color: #e2e8f0 !important;
+    border: 1px solid #cbd5e1 !important;
+    border-radius: 6px !important;
+    overflow: hidden !important;
   }
 
   .asim-week-col {
-    border: 1px solid #cbd5e1 !important;
-    border-radius: 6px !important;
-    min-height: 480px !important;
+    background-color: #ffffff !important;
+    min-height: auto !important;
     page-break-inside: avoid;
   }
 
   .asim-week-col-header {
-    background-color: #f1f5f9 !important;
+    background-color: #f8fafc !important;
     padding: 6px !important;
+  }
+
+  .asim-week-col-body {
+    padding: 6px !important;
+    gap: 6px !important;
   }
 
   .asim-card-event {
     page-break-inside: avoid;
     box-shadow: none !important;
-    border: 1px solid #cbd5e1 !important;
+    border-top: 1px solid #cbd5e1 !important;
+    border-right: 1px solid #cbd5e1 !important;
+    border-bottom: 1px solid #cbd5e1 !important;
     padding: 6px !important;
+  }
+
+  .asim-card-event.is-split {
+    padding: 4px 5px !important;
+    margin-bottom: 0 !important;
+  }
+
+  .asim-overlap-row {
+    display: grid !important;
+    grid-template-columns: 1fr 1fr !important;
+    gap: 4px !important;
     margin-bottom: 6px !important;
+    page-break-inside: avoid;
+  }
+
+  /* Sezioni sotto il calendario (Attività della Settimana e Promemoria) */
+  .asim-week-tasks-section {
+    padding: 8px 10px !important;
+    margin-top: 8px !important;
+    border: 1px solid #cbd5e1 !important;
+    border-radius: 6px !important;
+    page-break-inside: avoid;
+  }
+
+  .asim-week-tasks-header {
+    margin-bottom: 6px !important;
+  }
+
+  .asim-task-item {
+    padding: 3px 8px !important;
+    min-height: 26px !important;
   }
 
   /* Griglia Mese */
