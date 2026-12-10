@@ -899,9 +899,9 @@
         this.openCreateMode();
       });
 
-      // Bottone Stampa
+      // Bottone Stampa / PDF
       root.querySelector('#asim-btn-print').addEventListener('click', () => {
-        window.print();
+        this.printWeeklyPdf();
       });
 
       // Bottone Esporta CSV
@@ -1241,14 +1241,7 @@
       const btnPrintPdf = root.querySelector('#email-btn-print-pdf');
       if (btnPrintPdf) {
         btnPrintPdf.addEventListener('click', () => {
-          if (this.currentView !== 'week') {
-            this.currentView = 'week';
-            root.querySelectorAll('.asim-view-btn').forEach(b => {
-              b.classList.toggle('active', b.dataset.view === 'week');
-            });
-            this.renderView();
-          }
-          setTimeout(() => window.print(), 100);
+          this.printWeeklyPdf();
         });
       }
 
@@ -2348,6 +2341,185 @@ task,SABATINI CHIARA A01 @Goracci,"PDR: 11712010140137\\nMatricola : 6725567\\nT
         if (this.searchQuery) filterParts.push(`Cerca: "${this.searchQuery}"`);
         printFilter.textContent = filterParts.length > 0 ? filterParts.join(' | ') : 'Tutti gli interventi';
       }
+    }
+
+    // Genera una finestra di stampa dedicata per esportare in PDF la settimana visualizzata in landscape su 1 pagina
+    printWeeklyPdf() {
+      const root = this.container;
+      if (this.currentView !== 'week') {
+        this.currentView = 'week';
+        root.querySelectorAll('.asim-view-btn').forEach(b => {
+          b.classList.toggle('active', b.dataset.view === 'week');
+        });
+        this.renderView();
+      }
+
+      const printHeader = root.querySelector('.asim-print-header');
+      const calBody = root.querySelector('#asim-cal-body');
+      const weekTasks = root.querySelector('#asim-week-tasks-section');
+      const futureTasks = root.querySelector('#asim-future-tasks-section');
+      const weekTitle = root.querySelector('#asim-nav-label') ? root.querySelector('#asim-nav-label').textContent : 'Settimana';
+
+      const printWin = window.open('', '_blank', 'width=1280,height=820');
+      if (!printWin) {
+        window.print();
+        return;
+      }
+
+      let stylesHtml = '';
+      document.querySelectorAll('link[rel="stylesheet"]').forEach(link => {
+        stylesHtml += `<link rel="stylesheet" href="${link.href}">\n`;
+      });
+      document.querySelectorAll('style').forEach(styleEl => {
+        stylesHtml += `<style>${styleEl.innerHTML}</style>\n`;
+      });
+
+      const contentHtml = `
+        <div class="asim-cal asim-pdf-sheet">
+          ${printHeader ? printHeader.outerHTML : ''}
+          <div class="asim-cal-body">${calBody ? calBody.innerHTML : ''}</div>
+          ${weekTasks ? weekTasks.outerHTML : ''}
+          ${futureTasks ? futureTasks.outerHTML : ''}
+        </div>
+      `;
+
+      printWin.document.open();
+      printWin.document.write(`<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <title>Calendario ASIM - ${this.escapeHtml(weekTitle)}</title>
+  ${stylesHtml}
+  <style>
+    @page {
+      size: A4 landscape;
+      margin: 6mm;
+    }
+    html, body {
+      background: #ffffff !important;
+      margin: 0 !important;
+      padding: 0 !important;
+      width: 100% !important;
+      -webkit-print-color-adjust: exact !important;
+      print-color-adjust: exact !important;
+    }
+    .asim-pdf-sheet {
+      width: 100% !important;
+      max-width: 100% !important;
+      margin: 0 !important;
+      padding: 0 !important;
+      border: none !important;
+      box-shadow: none !important;
+      border-radius: 0 !important;
+    }
+    .asim-print-header {
+      display: flex !important;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 6px;
+      margin-bottom: 8px;
+      border-bottom: 2px solid #0284c7;
+    }
+    .asim-print-company {
+      margin: 0;
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: #0f172a;
+    }
+    .asim-print-tagline {
+      font-size: 0.72rem;
+      color: #64748b;
+    }
+    .asim-print-view-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: #0284c7;
+      text-align: right;
+    }
+    .asim-print-filter-info {
+      font-size: 0.7rem;
+      color: #64748b;
+      text-align: right;
+    }
+    .asim-week-container {
+      display: grid !important;
+      grid-template-columns: repeat(6, minmax(0, 1fr)) !important;
+      gap: 1px !important;
+      background-color: #e2e8f0 !important;
+      border: 1px solid #cbd5e1 !important;
+      border-radius: 6px !important;
+      overflow: hidden !important;
+    }
+    .asim-week-col {
+      min-height: auto !important;
+      background-color: #ffffff !important;
+    }
+    .asim-week-col-header {
+      padding: 5px 6px !important;
+      background-color: #f8fafc !important;
+    }
+    .asim-week-col-body {
+      padding: 5px !important;
+      gap: 5px !important;
+    }
+    .asim-card-event {
+      min-height: auto !important;
+      box-shadow: none !important;
+      padding: 5px 6px !important;
+      page-break-inside: avoid;
+    }
+    .asim-card-event.is-split {
+      padding: 4px 5px !important;
+      margin-bottom: 0 !important;
+    }
+    .asim-overlap-row {
+      display: grid !important;
+      grid-template-columns: 1fr 1fr !important;
+      gap: 4px !important;
+      margin-bottom: 5px !important;
+    }
+    .asim-col-add-btn,
+    .asim-mini-add-btn,
+    .asim-week-tasks-quickadd,
+    .asim-task-actions {
+      display: none !important;
+    }
+    .asim-week-tasks-section {
+      padding: 7px 10px !important;
+      margin-top: 6px !important;
+      border: 1px solid #cbd5e1 !important;
+      border-radius: 6px !important;
+      page-break-inside: avoid;
+    }
+    .asim-week-tasks-header {
+      margin-bottom: 5px !important;
+    }
+    .asim-task-item {
+      padding: 3px 8px !important;
+      min-height: 26px !important;
+    }
+  </style>
+</head>
+<body>
+  ${contentHtml}
+  <script>
+    window.addEventListener('load', function() {
+      setTimeout(function() {
+        var sheet = document.querySelector('.asim-pdf-sheet');
+        if (sheet) {
+          var h = sheet.scrollHeight;
+          if (h > 690) {
+            document.body.style.zoom = Math.max(0.45, 690 / h).toFixed(3);
+          }
+        }
+        window.focus();
+        window.print();
+      }, 250);
+    });
+  </script>
+</body>
+</html>`);
+      printWin.document.close();
     }
 
     // Vista Mese (Griglia 7 colonne: Lun - Dom)

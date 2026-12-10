@@ -2198,12 +2198,13 @@
   }
 
   .asim-card-event {
+    min-height: auto !important;
     page-break-inside: avoid;
     box-shadow: none !important;
     border-top: 1px solid #cbd5e1 !important;
     border-right: 1px solid #cbd5e1 !important;
     border-bottom: 1px solid #cbd5e1 !important;
-    padding: 6px !important;
+    padding: 5px 6px !important;
   }
 
   .asim-card-event.is-split {
